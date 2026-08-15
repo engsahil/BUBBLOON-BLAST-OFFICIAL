@@ -1,0 +1,32 @@
+{
+  "name": "Bubbloon Blast",
+  "short_name": "Bubbloon",
+  "description": "Aim, shoot & pop! A relaxing offline bubble shooter with 1,000 colorful levels.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0b1c4d",
+  "background_color": "#0b1c4d",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

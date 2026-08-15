@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1c4d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Bubbloon Blast</title>
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ SPLASH ============ -->
+  <div class="screen active" id="screen-splash">
+    <div class="subtle-bubbles" data-bubbles></div>
+    <img src="assets/logo.jpg" alt="Bubbloon Blast">
+    <div id="splash-loading"><div id="splash-bar"></div></div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <div class="screen" id="screen-home">
+    <div class="subtle-bubbles" data-bubbles></div>
+    <div id="home-pro-badge">★ PRO</div>
+    <div id="home-coins-pill" class="pill">🪙 <span id="home-coins">0</span></div>
+    <img id="home-logo" src="assets/logo.jpg" alt="Bubbloon Blast">
+    <div id="home-progress" class="pill" style="margin-top:16px;">🏅 <span id="home-progress-text">Level 1</span></div>
+    <div id="home-buttons">
+      <button class="btn green wide" id="btn-play">▶ &nbsp;PLAY</button>
+      <div style="display:flex; gap:12px;">
+        <button class="btn blue small" id="btn-daily">🎁 Rewards</button>
+        <button class="btn purple small" id="btn-events">⚡ Events</button>
+      </div>
+      <div style="display:flex; gap:12px;">
+        <button class="btn small" id="btn-settings">⚙ Settings</button>
+        <button class="btn red small" id="btn-quit">✕ Quit</button>
+      </div>
+    </div>
+    <div id="home-credit">Made by Engineer Sahil<br>Version 1.0.0 · engsahil13@gmail.com</div>
+    <button id="btn-install" class="btn blue small" hidden>⬇ INSTALL</button>
+  </div>
+
+  <!-- ============ STAGE SELECT ============ -->
+  <div class="screen scrollable" id="screen-stages">
+    <div class="topbar">
+      <button class="icon-btn" data-back="screen-home">‹</button>
+      <h2>Select Stage</h2>
+      <div class="spacer"></div>
+    </div>
+    <div id="stage-list"></div>
+  </div>
+
+  <!-- ============ LEVEL SELECT ============ -->
+  <div class="screen scrollable" id="screen-levels">
+    <div class="topbar">
+      <button class="icon-btn" data-back="screen-stages">‹</button>
+      <h2 id="levels-title">Stage 1</h2>
+      <div class="spacer"></div>
+    </div>
+    <div id="level-grid"></div>
+  </div>
+
+  <!-- ============ GAMEPLAY ============ -->
+  <div class="screen" id="screen-game">
+    <canvas id="game-canvas"></canvas>
+    <div id="game-hud">
+      <button class="icon-btn" id="btn-pause">❚❚</button>
+      <div id="hud-center">
+        <div id="hud-level">Level 1</div>
+        <div id="hud-score">0</div>
+      </div>
+      <div id="hud-shots-pill">🔵 <span id="hud-shots">0</span></div>
+    </div>
+    <div id="game-bottom-hud">
+      <button id="btn-bomb">💣<span id="bomb-count">0</span></button>
+      <div id="shots-wrap"></div>
+      <button id="btn-swap" aria-label="Swap bubble">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 16V8a4 4 0 0 1 4-4"/>
+          <polyline points="4 11 7 8 10 11"/>
+          <path d="M17 8v8a4 4 0 0 1-4 4"/>
+          <polyline points="20 13 17 16 14 13"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Pause -->
+    <div class="overlay" id="overlay-pause">
+      <div class="panel">
+        <h2>Paused</h2>
+        <div class="panel-buttons">
+          <button class="btn green wide" id="btn-resume">Resume</button>
+          <button class="btn blue wide" id="btn-restart">Restart</button>
+          <button class="btn red wide" id="btn-exit-level">Level Map</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Win -->
+    <div class="overlay" id="overlay-win">
+      <div class="panel">
+        <h2>Level Complete!</h2>
+        <div class="result-stars" id="win-stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+        <div class="result-row"><span>Score</span><b id="win-score">0</b></div>
+        <div class="result-row"><span>Best Score</span><b id="win-best">0</b></div>
+        <div class="result-row"><span>Bubbles Popped</span><b id="win-popped">0</b></div>
+        <div class="result-row"><span>Coins Earned</span><b id="win-coins">0</b></div>
+        <div class="panel-buttons">
+          <button class="btn green wide" id="btn-next-level">Next Level ▶</button>
+          <button class="btn blue wide" id="btn-win-map">Level Map</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lose -->
+    <div class="overlay" id="overlay-lose">
+      <div class="panel">
+        <h2 id="lose-title">Out of Shots!</h2>
+        <div class="result-row"><span>Score</span><b id="lose-score">0</b></div>
+        <div class="result-row"><span>Bubbles Popped</span><b id="lose-popped">0</b></div>
+        <div class="result-row"><span>Bubbles Left</span><b id="lose-left">0</b></div>
+        <div class="panel-buttons">
+          <button class="btn green wide" id="btn-retry">↻ Retry</button>
+          <button class="btn blue wide" id="btn-lose-map">Level Map</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div class="screen scrollable" id="screen-settings">
+    <div class="topbar">
+      <button class="icon-btn" data-back="screen-home">‹</button>
+      <h2>Settings</h2>
+      <div class="spacer"></div>
+    </div>
+    <div id="settings-body">
+      <div class="setting-row"><span>🎵 Music</span><button class="toggle on" id="tgl-music"></button></div>
+      <div class="setting-row"><span>🔊 Sound Effects</span><button class="toggle on" id="tgl-sfx"></button></div>
+      <div class="setting-row"><span>📳 Vibration</span><button class="toggle on" id="tgl-vibe"></button></div>
+      <div class="setting-row"><span>✨ High Quality FX</span><button class="toggle on" id="tgl-fx"></button></div>
+      <div class="setting-row" style="cursor:pointer" id="btn-activation"><span>🔑 Activation</span><span>›</span></div>
+      <div class="setting-row" id="pro-row"><span>★ PRO VERSION ACTIVE</span><span>✔</span></div>
+      <div class="setting-row" style="cursor:pointer" id="btn-privacy"><span>🛡 Privacy Policy</span><span>›</span></div>
+      <div class="setting-row" style="cursor:pointer" id="btn-support"><span>💬 Support</span><span>›</span></div>
+      <div class="setting-row" style="cursor:pointer" id="btn-about"><span>ℹ️ About</span><span>›</span></div>
+      <div class="setting-row" style="cursor:pointer" id="btn-reset-progress"><span>🗑 Reset Progress</span><span>›</span></div>
+      <div id="settings-about">
+        Bubbloon Blast v1.0.0<br>
+        Made by Engineer Sahil<br>
+        Support: engsahil13@gmail.com
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ DAILY REWARDS ============ -->
+  <div class="screen scrollable" id="screen-daily">
+    <div class="topbar">
+      <button class="icon-btn" data-back="screen-home">‹</button>
+      <h2>Daily Rewards</h2>
+      <div class="spacer"></div>
+    </div>
+    <div id="daily-grid"></div>
+    <div id="daily-info"></div>
+    <button class="btn green wide" id="btn-claim" style="margin-bottom:26px;">Claim Reward</button>
+  </div>
+
+  <!-- ============ PRIVACY POLICY ============ -->
+  <div class="screen scrollable" id="screen-privacy">
+    <div class="topbar">
+      <button class="icon-btn" data-back="screen-settings">‹</button>
+      <h2>Privacy Policy</h2>
+      <div class="spacer"></div>
+    </div>
+    <div id="privacy-body">
+      <h3>Bubbloon Blast — Privacy Policy</h3>
+      <p><em>Version 1.0.0 · Effective date: 15 August 2026 · Developer: Engineer Sahil</em></p>
+      <p><b>Summary: this game does not collect, store, or share any personal data.</b></p>
+      <h4>Data Collection</h4>
+      <p>Bubbloon Blast does not collect any personal information. The game has no account system, no analytics, no advertising, no crash reporting, and makes no network requests. It works fully offline.</p>
+      <h4>Local Game Data</h4>
+      <p>Your game progress (level completion, stars, coins, bombs, settings, daily-reward state, and activation state) is saved only on your device, using local storage. This data never leaves your device and contains no personal information.</p>
+      <h4>Data Sharing</h4>
+      <p>No data is shared with anyone, because no data is collected or transmitted.</p>
+      <h4>Third-Party Services</h4>
+      <p>This game contains no third-party SDKs, no advertising networks, no analytics providers, and no tracking technologies.</p>
+      <h4>Permissions</h4>
+      <p>The game requests no sensitive device permissions. Optional vibration feedback uses the standard device vibration capability and can be turned off in Settings.</p>
+      <h4>Children</h4>
+      <p>Because no data is collected from any user, no data is collected from children.</p>
+      <h4>Data Deletion</h4>
+      <p>You can erase all locally saved game data at any time using Settings → Reset Progress, or by clearing the app's data / uninstalling the app.</p>
+      <h4>Changes</h4>
+      <p>If a future update changes any of the above (for example, adding online features), this policy will be updated before that version is released.</p>
+      <h4>Contact</h4>
+      <p>Developer: Engineer Sahil<br>Support: <b>engsahil13@gmail.com</b></p>
+      <a class="btn green" href="mailto:engsahil13@gmail.com" style="text-decoration:none; margin-top:14px; display:inline-flex;">✉ Contact Support</a>
+    </div>
+  </div>
+
+  <!-- ============ ABOUT ============ -->
+  <div class="screen scrollable" id="screen-about">
+    <div class="topbar">
+      <button class="icon-btn" data-back="screen-settings">‹</button>
+      <h2>About</h2>
+      <div class="spacer"></div>
+    </div>
+    <div id="about-body">
+      <img src="assets/logo.jpg" alt="Bubbloon Blast" id="about-logo">
+      <h3>BUBBLOON BLAST</h3>
+      <p>A fun, lightweight bubble-shooting puzzle game focused on simple controls, satisfying matches, colorful levels, and relaxing arcade-style gameplay.</p>
+      <p>Aim and shoot bubbles to create matching groups, clear the board, earn rewards, and progress through increasingly challenging levels.</p>
+      <p>Designed to be lightweight and playable without requiring an account.</p>
+      <div class="about-meta">
+        <div><span>Developer</span><b>Engineer Sahil</b></div>
+        <div><span>Support</span><b>engsahil13@gmail.com</b></div>
+        <div><span>Version</span><b>1.0.0</b></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:11px; align-items:center; margin-top:18px;">
+        <button class="btn blue wide" id="btn-about-privacy">🛡 Privacy Policy</button>
+        <button class="btn green wide" id="btn-about-support">💬 Contact Support</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SUPPORT ============ -->
+  <div class="screen scrollable" id="screen-support">
+    <div class="topbar">
+      <button class="icon-btn" data-back="screen-settings">‹</button>
+      <h2>Support</h2>
+      <div class="spacer"></div>
+    </div>
+    <div id="support-body">
+      <div id="support-icon">💬</div>
+      <h3>Need help with Bubbloon Blast?</h3>
+      <p>For questions, technical issues, or feedback, contact:</p>
+      <div id="support-email" title="Tap to copy">engsahil13@gmail.com</div>
+      <a class="btn green wide" id="btn-mailto" href="mailto:engsahil13@gmail.com" style="text-decoration:none; margin-top:16px;">✉ CONTACT SUPPORT</a>
+      <p id="support-note">If your email app does not open, tap the address above to copy it.</p>
+    </div>
+  </div>
+
+  <!-- ============ EVENTS ============ -->
+  <div class="screen scrollable" id="screen-events">
+    <div class="topbar">
+      <button class="icon-btn" data-back="screen-home">‹</button>
+      <h2>Events</h2>
+      <div class="spacer"></div>
+    </div>
+    <div id="events-list"></div>
+  </div>
+
+  <!-- ============ GENERIC MODAL ============ -->
+  <div class="overlay" id="overlay-modal" style="z-index:80;">
+    <div class="panel">
+      <h2 id="modal-title">Title</h2>
+      <p id="modal-text" style="color:#cfe0ff;font-weight:700;font-size:15px;margin-bottom:6px;"></p>
+      <input id="modal-input" type="text" autocomplete="off" autocapitalize="characters"
+        style="display:none;width:100%;margin-top:10px;padding:12px 14px;border-radius:14px;border:2px solid #4d6fe0;background:rgba(0,0,20,.4);color:#fff;font-family:inherit;font-weight:800;font-size:17px;text-align:center;outline:none;letter-spacing:1px;">
+      <div class="panel-buttons">
+        <button class="btn green wide" id="modal-ok">OK</button>
+        <button class="btn red wide" id="modal-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

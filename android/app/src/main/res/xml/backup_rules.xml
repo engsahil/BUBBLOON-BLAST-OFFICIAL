@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and lower auto-backup rules.
+     Only WebView localStorage (game progress) is backed up — it contains
+     no personal data (levels, stars, coins, settings only). -->
+<full-backup-content>
+    <include domain="file" path="app_webview/Default/Local Storage/" />
+</full-backup-content>

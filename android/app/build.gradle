@@ -1,0 +1,62 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.engineersahil.bubbloonblast'
+    // Google Play requirement effective 2026-08-31: new apps and updates must
+    // target Android 16 (API 36). Verified against Google's target API level
+    // requirement page (July 2026 update).
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.engineersahil.bubbloonblast"
+        minSdk 24            // Android 7.0 — covers ~99% of active devices, modern WebView guaranteed
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Signing: configure your release keystore locally, e.g. in
+            // ~/.gradle/gradle.properties (NEVER commit keystore or passwords):
+            //   BUBBLOON_STORE_FILE=/path/to/release.keystore
+            //   BUBBLOON_STORE_PASSWORD=...
+            //   BUBBLOON_KEY_ALIAS=...
+            //   BUBBLOON_KEY_PASSWORD=...
+            if (project.hasProperty('BUBBLOON_STORE_FILE')) {
+                signingConfig signingConfigs.create('release') {
+                    storeFile file(BUBBLOON_STORE_FILE)
+                    storePassword BUBBLOON_STORE_PASSWORD
+                    keyAlias BUBBLOON_KEY_ALIAS
+                    keyPassword BUBBLOON_KEY_PASSWORD
+                }
+            }
+        }
+        debug {
+            applicationIdSuffix ".debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    bundle {
+        language { enableSplit = true }
+        density  { enableSplit = true }
+        abi      { enableSplit = true }
+    }
+}
+
+dependencies {
+    // androidx.webkit 1.17.0: WebViewAssetLoader — serves the game from app assets over
+    // an https:// origin without any network access. Apache-2.0 licensed.
+    // Collects no data. This is the ONLY third-party dependency.
+    implementation 'androidx.webkit:webkit:1.17.0'
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BubbloonBlast" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#0b1c4d</item>
+        <item name="android:statusBarColor">#0b1c4d</item>
+        <item name="android:navigationBarColor">#0b1c4d</item>
+    </style>
+</resources>

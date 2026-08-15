@@ -1,0 +1,5 @@
+// Top-level build file
+// AGP 8.7+ supports compileSdk 36. Use the latest stable AGP when building.
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}
